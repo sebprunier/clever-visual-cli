@@ -10,9 +10,9 @@ interface Line {
 
 /** A stream of the client that opens, ends or fails only when told to. */
 class FakeStream {
-  retryCount = 0;
   closed = false;
   #onOpen: () => void = () => {};
+  #onRetry: (retry: { error: Error; retryCount: number }) => void = () => {};
   #end: (reason: unknown) => void = () => {};
   #fail: (error: unknown) => void = () => {};
 
@@ -23,7 +23,8 @@ class FakeStream {
   onLog(): this {
     return this;
   }
-  onError(): this {
+  onRetry(callback: (retry: { error: Error; retryCount: number }) => void): this {
+    this.#onRetry = callback;
     return this;
   }
   start(): Promise<unknown> {
@@ -40,6 +41,10 @@ class FakeStream {
   resume(): void {}
   open(): void {
     this.#onOpen();
+  }
+  /** The connection is lost, the client is about to open it again. */
+  retry(error: Error, retryCount: number): void {
+    this.#onRetry({ error, retryCount });
   }
   fail(error: Error): void {
     this.#fail(error);
@@ -149,6 +154,42 @@ describe('the opening of a log stream (#39)', () => {
     expect(log.status).toBe('open');
   });
 
+  it('says a lost connection is being opened again, and which try it is', async () => {
+    const { log, streams } = setUp();
+    await log.start(0);
+    streams[0].open();
+    streams[0].retry(new Error('Network down'), 1);
+    expect(log.error).toBe('Network down');
+    expect(log.retries).toBe(1);
+    expect(log.running).toBe(true);
+
+    streams[0].open();
+    expect(log.error).toBeNull();
+    expect(log.retries).toBe(0);
+  });
+
+  it('paused before it opens, is connecting again once resumed, with the whole time to open', async () => {
+    const { log, streams } = setUp();
+    await log.start(0);
+    await vi.advanceTimersByTimeAsync(OPEN_TIMEOUT_MS - 1);
+    log.pause();
+    expect(log.status).toBe('paused');
+    await vi.advanceTimersByTimeAsync(5 * OPEN_TIMEOUT_MS);
+    expect(streams).toHaveLength(1);
+    expect(log.status).toBe('paused');
+
+    log.resume();
+    expect(log.status).toBe('connecting');
+    await vi.advanceTimersByTimeAsync(OPEN_TIMEOUT_MS - 1);
+    expect(streams).toHaveLength(1);
+    streams[0].open();
+    expect(log.status).toBe('open');
+
+    log.pause();
+    log.resume();
+    expect(log.status).toBe('open');
+  });
+
   it('says why when the client gives up on an error', async () => {
     const { log, streams } = setUp();
     await log.start(0);
@@ -166,7 +207,6 @@ describe('the opening of a log stream (#39)', () => {
  * then, for a slice, those up to its end included, and it ends.
  */
 class ServedStream {
-  retryCount = 0;
   closed = false;
   readonly #lines: Line[];
   readonly #ends: boolean;
@@ -186,7 +226,7 @@ class ServedStream {
     this.#onLog = callback;
     return this;
   }
-  onError(): this {
+  onRetry(): this {
     return this;
   }
   start(): Promise<unknown> {

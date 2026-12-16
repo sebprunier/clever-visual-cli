@@ -56,6 +56,10 @@ export function validateTag(tag: string): string | null {
   if (/[/?#%]/.test(trimmed)) {
     return t('tag.error.chars');
   }
+  if (trimmed === '.' || trimmed === '..') {
+    // In the path of a request, these two point at the resource or above it, not at a tag.
+    return t('tag.error.dots');
+  }
   if (trimmed.length > 100) {
     return t('tag.error.length');
   }

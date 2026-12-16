@@ -170,7 +170,7 @@ The **Tags** menu offers "Add a tag", "Remove a tag", "Rename a tag" and "Smart 
 - **Remove a tag**: pick it among the tags of the selection.
 - **Rename a tag**: pick the current tag among the tags of the selection and type the new one. Each resource that carries the current tag loses it and gets the new one.
 
-A tag holds no space and none of `/`, `?`, `#` or `%`, and is 100 characters at most.
+A tag holds no space and none of `/`, `?`, `#` or `%`, is not `.` or `..`, and is 100 characters at most.
 
 The dialog lists the changes ("+env:prod app shop-api", "−env:qa add-on shop-db") and counts the API calls. Nothing is sent for a resource already in the wanted state ("· 2 resources already up to date"). clever-tools has no tag command, so the dialog shows the `clever curl` call that does the same, one per change:
 

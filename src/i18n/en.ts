@@ -1078,6 +1078,7 @@ export const en = {
   'tag.error.empty': 'The tag is empty.',
   'tag.error.space': 'A tag contains no space.',
   'tag.error.chars': 'A tag contains none of /, ?, # or %.',
+  'tag.error.dots': 'A tag cannot be “.” or “..”.',
   'tag.error.length': 'A tag is 100 characters at most.',
   'tagDialog.selected': '{count} resources selected ({apps} apps, {addons} add-ons).',
   'tagDialog.selected_one': '{count} resource selected ({apps} apps, {addons} add-ons).',

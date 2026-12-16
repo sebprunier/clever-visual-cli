@@ -26,6 +26,9 @@ describe('bulk tagging', () => {
     expect(validateTag('  ')).toBe('Le tag est vide.');
     expect(validateTag('env: prod')).toBe('Un tag ne contient pas d’espace.');
     expect(validateTag('a/b')).toBe('Un tag ne contient ni /, ?, # ni %.');
+    expect(validateTag('..')).toBe('Un tag ne peut pas être « . » ou « .. ».');
+    expect(validateTag(' . ')).toBe('Un tag ne peut pas être « . » ou « .. ».');
+    expect(validateTag('v1.2')).toBeNull();
     expect(validateTag('x'.repeat(101))).toBe('Un tag fait 100 caractères au plus.');
   });
 

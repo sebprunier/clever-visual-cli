@@ -56,7 +56,7 @@ clever curl -X PUT https://api.clever-cloud.com/v2/organisations/<orga_id>/appli
 clever curl -X DELETE https://api.clever-cloud.com/v2/organisations/<orga_id>/applications/<app_id>/tags/env%3Adev
 ```
 
-**Apply** runs them; the notification says how many changes were applied and offers **Undo**. A tag has no space, none of `/`, `?`, `#` or `%`, and 100 characters at most. Clever Cloud imposes no convention; `key:value` tags such as `project:shop` and `env:prod` are what the grouping of the home page reads.
+**Apply** runs them; the notification says how many changes were applied and offers **Undo**. A tag has no space, none of `/`, `?`, `#` or `%`, is not `.` or `..`, and has 100 characters at most. Clever Cloud imposes no convention; `key:value` tags such as `project:shop` and `env:prod` are what the grouping of the home page reads.
 
 ## The list beside the page {#list}
 

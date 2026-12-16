@@ -110,6 +110,8 @@ export class LogStream<T extends LogLineBase> extends EventTarget {
   /** Whether the stream of the current attempt opened; until then, the timer may open it again. */
   #opened = false;
   #openTimer: ReturnType<typeof setTimeout> | undefined;
+  /** What the timer watches, for `resume()` to start it again. */
+  #opening: { since: Date; attempt: number } | null = null;
   /** Bumped when the past being read no longer matters: a new start, a stop, a clear. */
   #history = 0;
   /** The slice being read, closed if its reading is cancelled. */
@@ -293,9 +295,9 @@ export class LogStream<T extends LogLineBase> extends EventTarget {
           this.#emit();
         })
         .onLog((log) => this.#enqueue(log))
-        .onError((error) => {
+        .onRetry(({ error, retryCount }) => {
           this.error = error.message;
-          this.retries = stream.retryCount;
+          this.retries = retryCount;
           this.#emit();
         });
       this.#stream = stream;
@@ -321,13 +323,9 @@ export class LogStream<T extends LogLineBase> extends EventTarget {
    */
   #watchOpening(since: Date, attempt: number, generation: number): void {
     clearTimeout(this.#openTimer);
+    this.#opening = { since, attempt };
     this.#openTimer = setTimeout(() => {
       if (generation !== this.#generation || this.#opened) {
-        return;
-      }
-      if (this.status === 'paused') {
-        // Paused while connecting: the time starts again once resumed.
-        this.#watchOpening(since, attempt, generation);
         return;
       }
       const stream = this.#stream;
@@ -381,6 +379,7 @@ export class LogStream<T extends LogLineBase> extends EventTarget {
   pause(): void {
     if (this.#stream != null && this.status !== 'paused') {
       this.#stream.pause();
+      clearTimeout(this.#openTimer);
       this.status = 'paused';
       this.#emit();
     }
@@ -389,7 +388,15 @@ export class LogStream<T extends LogLineBase> extends EventTarget {
   resume(): void {
     if (this.#stream != null && this.status === 'paused') {
       this.#stream.resume();
-      this.status = 'open';
+      if (this.#opened) {
+        this.status = 'open';
+      } else {
+        // Paused before it ever opened: it still has to, and the time to do it starts again.
+        this.status = 'connecting';
+        if (this.#opening != null) {
+          this.#watchOpening(this.#opening.since, this.#opening.attempt, this.#generation);
+        }
+      }
       this.#emit();
     }
   }

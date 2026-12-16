@@ -31,7 +31,7 @@
     "motion:render": "node scripts/motion/render.mjs"
   },
   "dependencies": {
-    "@clevercloud/client": "12.6.6",
+    "@clevercloud/client": "13.0.0",
     "lit": "^3.3.3"
   },
   "devDependencies": {

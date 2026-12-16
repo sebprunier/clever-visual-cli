@@ -1085,6 +1085,7 @@ export const fr: Record<MessageKey, string> = {
   'tag.error.empty': 'Le tag est vide.',
   'tag.error.space': 'Un tag ne contient pas d’espace.',
   'tag.error.chars': 'Un tag ne contient ni /, ?, # ni %.',
+  'tag.error.dots': 'Un tag ne peut pas être « . » ou « .. ».',
   'tag.error.length': 'Un tag fait 100 caractères au plus.',
   'tagDialog.selected': '{count} ressources sélectionnées ({apps} apps, {addons} add-ons).',
   'tagDialog.selected_one': '{count} ressource sélectionnée ({apps} apps, {addons} add-ons).',
