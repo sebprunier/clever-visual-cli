@@ -1104,7 +1104,7 @@ export const fr: Record<MessageKey, string> = {
   'tagDialog.alreadyUpToDate': '· {count} ressources déjà à jour',
   'tagDialog.alreadyUpToDate_one': '· {count} ressource déjà à jour',
   'tagDialog.more': '… et {count} autres',
-  'tagDialog.apiEquivalent': 'Équivalent clever-tools, via clever curl faute de commande pour les tags',
+  'tagDialog.cliEquivalent': 'Équivalent clever-tools. Commandes de tags expérimentales : {command} une fois.',
   'tagDialog.app': 'app',
   'tagDialog.addon': 'add-on',
   'smartTags.title': 'Tags intelligents',

@@ -26,7 +26,7 @@ The header gives the provider logo, the name, and the state icon (or "shared"). 
 
 The pencil right after the name opens "Rename the add-on" (also in the palette, under "Actions"): one field, with the equivalent `clever addon rename <addon_id> <new name> --org <owner_id>`. **Rename** stays disabled while the name is empty or unchanged; only the display name changes, the add-on and its variables stay as they are. The add-on of the [views sync](/guide/views-sync) cannot be renamed: the sync finds it by its name.
 
-The tags sit under the name and are edited from the pencil, as on an [application page](/guide/application#tags), through `clever curl` calls since clever-tools has no tag command. For grouping, an add-on also takes the `key:value` tags of its linked applications, for every key it has no tag of its own: they show dashed, and their tooltip names the applications to edit them on.
+The tags sit under the name and are edited from the pencil, as on an [application page](/guide/application#tags), with the equivalent `clever tags` commands. For grouping, an add-on also takes the `key:value` tags of its linked applications, for every key it has no tag of its own: they show dashed, and their tooltip names the applications to edit them on.
 
 The tabs depend on the add-on: first those of every add-on, **Overview**, **Variables** and **Logs** (a dedicated plan), then those of its family, **Buckets** (Cellar) or **Backups** (databases and Elasticsearch), and **Danger zone** last.
 
@@ -259,7 +259,7 @@ The operator card, with `clever keycloak get <addon_id>` (or `clever otoroshi ge
 - Two notes: "Experimental clever-tools commands: `clever features enable operators` once.", and "The initial credentials are in the Console, or in the command above with --format json." The page does not show them.
 
 ::: warning Experimental commands
-In clever-tools 5.5, the `clever keycloak` and `clever otoroshi` commands are experimental: run `clever features enable operators` once before using them.
+In clever-tools 5.7, the `clever keycloak` and `clever otoroshi` commands are experimental: run `clever features enable operators` once before using them.
 :::
 
 ### Version and updates

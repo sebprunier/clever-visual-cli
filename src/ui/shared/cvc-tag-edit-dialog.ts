@@ -16,6 +16,7 @@ import type { TagsAppliedDetail } from '../cvc-tag-dialog.js';
 import './cvc-cli.js';
 import { CvcElement } from './cvc-element.js';
 import { sharedStyles } from './styles.js';
+import { tagCliNote } from './tag-cli-note.js';
 
 /**
  * The tags of one application or add-on: remove some, add others, see the
@@ -201,11 +202,11 @@ export class CvcTagEditDialog extends CvcElement {
             : html`<div class="cli-block">
                 <span class="small"
                   ><strong>${t('tagDialog.calls', { count: plan.length })}</strong>
-                  <span class="muted">· ${t('tagDialog.apiEquivalent')}</span></span
+                  <span class="muted">· ${tagCliNote()}</span></span
                 >
                 <cvc-cli
                   block
-                  .command=${plan.map((step) => describeStep(step, this.ownerId)).join('\n')}
+                  .command=${plan.map((step) => describeStep(step)).join('\n')}
                   .count=${plan.length}
                 ></cvc-cli>
               </div>`

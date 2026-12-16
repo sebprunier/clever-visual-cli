@@ -48,19 +48,15 @@ describe('bulk tagging', () => {
     ]);
   });
 
-  it('inverts a plan most recent first, and describes the HTTP calls', () => {
+  it('inverts a plan most recent first, and gives the clever-tools commands', () => {
     const steps = planTagOperation({ kind: 'rename', from: 'env:qa', to: 'env:qua' }, [db]);
     expect(outline(invertSteps(steps))).toEqual(['-env:qua@db', '+env:qa@db']);
-    expect(describeStep(steps[0], 'orga_1')).toBe(
-      'clever curl -X DELETE https://api.clever-cloud.com/v2/organisations/orga_1/addons/addon_1/tags/env%3Aqa',
-    );
-    expect(describeStep(planTagOperation({ kind: 'add', tag: 'a' }, [bare])[0], 'orga_1')).toBe(
-      'clever curl -X PUT https://api.clever-cloud.com/v2/organisations/orga_1/applications/app_2/tags/a',
-    );
-    // encodeURIComponent leaves ' ( ) alone: the URL is quoted for the shell.
-    expect(describeStep(planTagOperation({ kind: 'add', tag: "it's(x)" }, [bare])[0], 'user_1')).toBe(
-      `clever curl -X PUT 'https://api.clever-cloud.com/v2/organisations/user_1/applications/app_2/tags/it'\\''s(x)'`,
-    );
+    expect(describeStep(steps[0])).toBe('clever tags remove addon_1 env:qa');
+    const add = (tag: string) => describeStep(planTagOperation({ kind: 'add', tag }, [bare])[0]);
+    expect(add('a')).toBe('clever tags add app_2 a');
+    expect(add("it's(x)")).toBe(`clever tags add app_2 'it'\\''s(x)'`);
+    // clever-tools would read it as an option.
+    expect(add('-old')).toBe('clever tags add app_2 -- -old');
     expect(tagsOf([web, db, bare])).toEqual(['env:prod', 'env:qa', 'project:shop:prod']);
   });
 

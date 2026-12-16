@@ -17,6 +17,7 @@ import type { TagsAppliedDetail } from './cvc-tag-dialog.js';
 import './shared/cvc-cli.js';
 import { CvcElement } from './shared/cvc-element.js';
 import { sharedStyles } from './shared/styles.js';
+import { tagCliNote } from './shared/tag-cli-note.js';
 
 /** A proposed tag across the selection: how many resources it goes to, how many of them it is picked for. */
 interface Proposed {
@@ -436,11 +437,11 @@ export class CvcSmartTagsDialog extends CvcElement {
     return html`<div class="plan">
       <p class="small"><strong>${t('tagDialog.calls', { count: plan.length })}</strong></p>
       <div class="cli-block">
-        <span class="muted small">${t('tagDialog.apiEquivalent')}</span>
+        <span class="muted small">${tagCliNote()}</span>
         <cvc-cli
           block
-          .command=${`${describeStep(plan[0], this.ownerId)}${plan.length > 1 ? `\n… × ${plan.length}` : ''}`}
-          .script=${plan.map((step) => describeStep(step, this.ownerId)).join('\n')}
+          .command=${`${describeStep(plan[0])}${plan.length > 1 ? `\n… × ${plan.length}` : ''}`}
+          .script=${plan.map((step) => describeStep(step)).join('\n')}
           .count=${plan.length}
         ></cvc-cli>
       </div>

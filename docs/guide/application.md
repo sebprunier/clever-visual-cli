@@ -49,12 +49,16 @@ The tags of the application sit under its name ("No tag" when it has none). The 
 
 - the current tags, each with × to remove it (↺ brings it back before you apply);
 - **New tag**, with the tags already used in the organisation as suggestions, and **Add**;
-- the API calls the change takes. clever-tools has no tag command, so the dialog shows the `clever curl` calls that do the same, ready to copy:
+- the number of API calls the change takes, and the `clever tags` commands that do the same, ready to copy:
 
 ```sh
-clever curl -X PUT https://api.clever-cloud.com/v2/organisations/<orga_id>/applications/<app_id>/tags/env%3Aprod
-clever curl -X DELETE https://api.clever-cloud.com/v2/organisations/<orga_id>/applications/<app_id>/tags/env%3Adev
+clever tags add <app_id> env:prod
+clever tags remove <app_id> env:dev
 ```
+
+::: warning Experimental commands
+`clever tags` came with clever-tools 5.6 and is experimental: run `clever features enable tags` once before using it.
+:::
 
 **Apply** runs them; the notification says how many changes were applied and offers **Undo**. A tag has no space, none of `/`, `?`, `#` or `%`, is not `.` or `..`, and has 100 characters at most. Clever Cloud imposes no convention; `key:value` tags such as `project:shop` and `env:prod` are what the grouping of the home page reads.
 

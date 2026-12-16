@@ -18,6 +18,7 @@ import {
 } from '../core/home/tagging.js';
 import './shared/cvc-cli.js';
 import { sharedStyles } from './shared/styles.js';
+import { tagCliNote } from './shared/tag-cli-note.js';
 
 export type TagOperationKind = TagOperation['kind'];
 
@@ -266,11 +267,11 @@ export class CvcTagDialog extends CvcElement {
         ${plan.length > MAX_PREVIEW ? html`<li class="muted">${t('tagDialog.more', { count: plan.length - MAX_PREVIEW })}</li>` : nothing}
       </ul>
       <div class="cli-block">
-        <span class="muted small">${t('tagDialog.apiEquivalent')}</span>
+        <span class="muted small">${tagCliNote()}</span>
         <cvc-cli
           block
-          .command=${`${describeStep(plan[0], this.ownerId)}${plan.length > 1 ? `\n… × ${plan.length}` : ''}`}
-          .script=${plan.map((step) => describeStep(step, this.ownerId)).join('\n')}
+          .command=${`${describeStep(plan[0])}${plan.length > 1 ? `\n… × ${plan.length}` : ''}`}
+          .script=${plan.map((step) => describeStep(step)).join('\n')}
           .count=${plan.length}
         ></cvc-cli>
       </div>

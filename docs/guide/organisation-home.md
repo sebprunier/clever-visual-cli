@@ -172,11 +172,11 @@ The **Tags** menu offers "Add a tag", "Remove a tag", "Rename a tag" and "Smart 
 
 A tag holds no space and none of `/`, `?`, `#` or `%`, is not `.` or `..`, and is 100 characters at most.
 
-The dialog lists the changes ("+env:prod app shop-api", "−env:qa add-on shop-db") and counts the API calls. Nothing is sent for a resource already in the wanted state ("· 2 resources already up to date"). clever-tools has no tag command, so the dialog shows the `clever curl` call that does the same, one per change:
+The dialog lists the changes ("+env:prod app shop-api", "−env:qa add-on shop-db") and counts the API calls. Nothing is sent for a resource already in the wanted state ("· 2 resources already up to date"). It also shows the `clever tags` command that does the same, one per change (experimental: run `clever features enable tags` once):
 
 ```sh
-clever curl -X PUT https://api.clever-cloud.com/v2/organisations/orga_…/applications/app_…/tags/env%3Aprod
-clever curl -X DELETE https://api.clever-cloud.com/v2/organisations/orga_…/addons/addon_…/tags/env%3Aqa
+clever tags add app_… env:prod
+clever tags remove addon_… env:qa
 ```
 
 **Apply** sends the changes. The notification ("5 tag changes applied.") offers **Undo**, which reverts exactly what was applied.

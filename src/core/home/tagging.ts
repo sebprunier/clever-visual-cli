@@ -2,12 +2,11 @@
  * Bulk tag operations on applications and add-ons: a plan of one-tag-per-call
  * steps computed from the current tags (nothing is sent for a tag already
  * there, or already gone), run with a small concurrency, and invertible so a
- * toast can undo what was just applied. The API has no clever-tools
- * equivalent for tags, so the dialog shows the HTTP calls instead.
+ * toast can undo what was just applied. The dialogs show each step as the
+ * `clever tags` command that does the same.
  */
 import type { CcApiClient } from '@clevercloud/client/cc-api-client.js';
 import { addTag, removeTag, type TagTarget } from '../../data/api.js';
-import { API_HOST } from '../constants.js';
 import { t } from '../i18n.js';
 import { shellQuote } from '../shell.js';
 
@@ -115,17 +114,13 @@ export function invertSteps(steps: readonly TagStep[]): TagStep[] {
   return [...steps].reverse().map((step) => ({ ...step, action: step.action === 'add' ? 'remove' : 'add' }));
 }
 
-/** The HTTP call a step makes, since clever-tools has no command for tags. */
 /**
- * One step as a command to run: clever-tools has no tag command, so the
- * step goes through `clever curl`, which signs the same API call the app
- * sends, the tag encoded the same way.
+ * One step as a command to run. `clever tags` (since 5.6, experimental) finds the kind and the owner
+ * of the resource from its id; a tag that starts with a dash goes after `--`, or it reads as an option.
  */
-export function describeStep(step: TagStep, ownerId: string): string {
-  const method = step.action === 'add' ? 'PUT' : 'DELETE';
-  const resource = step.resource.kind === 'app' ? `applications/${step.resource.id}` : `addons/${step.resource.id}`;
-  const url = `${API_HOST}/v2/organisations/${ownerId}/${resource}/tags/${encodeURIComponent(step.tag)}`;
-  return `clever curl -X ${method} ${shellQuote(url)}`;
+export function describeStep(step: TagStep): string {
+  const separator = step.tag.startsWith('-') ? '-- ' : '';
+  return `clever tags ${step.action} ${step.resource.id} ${separator}${shellQuote(step.tag)}`;
 }
 
 /** The tags used anywhere in an organisation, sorted: the suggestions of a tag field. */

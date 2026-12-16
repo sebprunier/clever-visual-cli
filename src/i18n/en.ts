@@ -1096,7 +1096,7 @@ export const en = {
   'tagDialog.alreadyUpToDate': '· {count} resources already up to date',
   'tagDialog.alreadyUpToDate_one': '· {count} resource already up to date',
   'tagDialog.more': '… and {count} more',
-  'tagDialog.apiEquivalent': 'clever-tools equivalent, through clever curl since there is no tag command',
+  'tagDialog.cliEquivalent': 'clever-tools equivalent. Experimental tag commands: {command} once.',
   'tagDialog.app': 'app',
   'tagDialog.addon': 'add-on',
   'smartTags.title': 'Smart tags',
