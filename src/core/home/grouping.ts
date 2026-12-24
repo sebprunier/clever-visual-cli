@@ -182,6 +182,13 @@ export function linkedApps(addonId: string, context: Pick<GroupingContext, 'apps
   return context.apps.filter((app) => context.links[app.id]?.addonIds.includes(addonId));
 }
 
+/** The applications linked to an application, which get what it exposes, by name; archived ones aside. */
+export function dependentApps(appId: string, context: Pick<GroupingContext, 'apps' | 'links'>): ApplicationSummary[] {
+  return context.apps
+    .filter((app) => !app.isArchived && context.links[app.id]?.applicationIds.includes(appId))
+    .sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+}
+
 // --- tree ------------------------------------------------------------------
 
 type Item = { kind: 'app'; app: ApplicationSummary } | { kind: 'addon'; addon: AddonSummary };

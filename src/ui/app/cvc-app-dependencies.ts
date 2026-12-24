@@ -4,9 +4,10 @@ import { customElement, property, state } from 'lit/decorators.js';
 import { describeError } from '../../core/clever-client.js';
 import { indexActivity, type AppActivity } from '../../core/home/activity.js';
 import type { HomeStore } from '../../core/home/home-store.js';
+import { dependentApps } from '../../core/home/grouping.js';
 import { appStatus } from '../../core/home/status.js';
 import { t } from '../../core/i18n.js';
-import { keepListView, routeToHash, type Route } from '../../core/router.js';
+import { keepListView, routeToHash, type AppTab, type Route } from '../../core/router.js';
 import {
   fetchDependencies,
   type ApplicationSummary,
@@ -91,6 +92,12 @@ export class CvcAppDependencies extends CvcElement {
     return this.#activity.get(appId)?.last ?? null;
   }
 
+  /** Another tab of this application, carrying the list view. */
+  private tabHref(tab: AppTab): string {
+    const route: Route = { kind: 'app', ownerId: this.ownerId, appId: this.appId, tab };
+    return keepListView(routeToHash(route), route, window.location.hash);
+  }
+
   private appHref(appId: string): string {
     const route: Route = { kind: 'app', ownerId: this.ownerId, appId, tab: 'overview' };
     return keepListView(routeToHash(route), route, window.location.hash);
@@ -107,10 +114,7 @@ export class CvcAppDependencies extends CvcElement {
     if (this.orga == null || this.store == null) {
       return [];
     }
-    const links = this.store.get(this.ownerId).links;
-    return this.orga.applications
-      .filter((app) => !app.isArchived && links[app.id]?.applicationIds.includes(this.appId))
-      .sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+    return dependentApps(this.appId, { apps: this.orga.applications, links: this.store.get(this.ownerId).links });
   }
 
   override render() {
@@ -205,6 +209,9 @@ export class CvcAppDependencies extends CvcElement {
           </h3>
           ${this.renderDependents(linksPending)}
           <p class="muted small note">${t('deps.dependentsHint')}</p>
+          <p class="small note">
+            <a href=${this.tabHref('exposed')}>${t('deps.exposedLink')}</a>
+          </p>
         </section>
       </div>
     `;

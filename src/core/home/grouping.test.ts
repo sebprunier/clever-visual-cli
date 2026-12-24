@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import type { AddonSummary, ApplicationSummary } from '../../data/api.js';
 import {
   buildTree,
+  dependentApps,
   groupingSuggestions,
   inheritedTags,
   linkedAddons,
@@ -177,5 +178,19 @@ describe('inherited tags', () => {
       { tag: 'env:dev', from: ['plain'] },
       { tag: 'env:prod', from: ['shop-web'] },
     ]);
+  });
+});
+
+describe('applications linked to an application', () => {
+  it('lists them by name, archived ones aside', () => {
+    const app = (id: string, name: string, isArchived = false) => ({ id, name, isArchived }) as ApplicationSummary;
+    const apps = [app('app_1', 'api'), app('app_2', 'web'), app('app_3', 'admin'), app('app_4', 'old', true)];
+    const links = {
+      app_2: { addonIds: [], applicationIds: ['app_1'] },
+      app_3: { addonIds: [], applicationIds: ['app_1', 'app_2'] },
+      app_4: { addonIds: [], applicationIds: ['app_1'] },
+    };
+    expect(dependentApps('app_1', { apps, links }).map((a) => a.name)).toEqual(['admin', 'web']);
+    expect(dependentApps('app_3', { apps, links })).toEqual([]);
   });
 });

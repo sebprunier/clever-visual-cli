@@ -106,6 +106,8 @@ export interface ActionDefinition {
   keywords?: string[];
   fields: (ctx: ActionContext, prefill: ActionValues) => ActionField[];
   cli: (ctx: ActionContext, values: ActionValues) => string;
+  /** A line under the fields once they are filled in, read from the API: what a linked application exposes (#49). */
+  preview?: (ctx: ActionContext, values: ActionValues) => Promise<string> | null;
   /** False while running would change nothing: the submit button stays disabled. */
   ready?: (ctx: ActionContext, values: ActionValues) => boolean;
   run: (ctx: ActionContext, values: ActionValues) => Promise<ActionResult>;
@@ -636,6 +638,20 @@ export const ACTIONS: ActionDefinition[] = [
       ];
     },
     cli: (ctx, v) => `clever service link-app ${str(v.targetAppId) || '<app_id>'} ${appFlag(ctx)}`,
+    preview: (ctx, v) => {
+      const targetId = str(v.targetAppId);
+      if (targetId === '') {
+        return null;
+      }
+      const name = ctx.orga?.applications.find((app) => app.id === targetId)?.name ?? targetId;
+      return api
+        .fetchExposedEnvironment(ctx.client, ctx.ownerId, targetId)
+        .then((variables) =>
+          variables.length === 0
+            ? t('action.linkApp.exposesNothing', { name })
+            : t('action.linkApp.exposes', { name, count: variables.length, names: nameList(variables) }),
+        );
+    },
     ready: (_ctx, v) => str(v.targetAppId) !== '',
     run: async (ctx, v) => {
       await api.linkApplication(ctx.client, ctx.ownerId, ctx.appId, str(v.targetAppId));
@@ -964,6 +980,12 @@ function isNewName(current: string, values: ActionValues): boolean {
 
 function appFlag(ctx: ActionContext): string {
   return `--app ${ctx.appId}`;
+}
+
+/** The names of a few variables, the rest as "…". */
+function nameList(variables: readonly { name: string }[], shown = 6): string {
+  const names = variables.slice(0, shown).map((variable) => variable.name);
+  return variables.length > shown ? `${names.join(', ')}, …` : names.join(', ');
 }
 
 function str(value: ActionValue | undefined): string {

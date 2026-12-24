@@ -13,12 +13,19 @@ import {
   variableChanges,
   type DraftRow,
   type Variable,
+  type VariableChanges,
 } from '../../core/addons/config-provider.js';
 import { t } from '../../core/i18n.js';
 import { parseEnvFile, type ApplicationSummary } from '../../data/api.js';
 import '../shared/cvc-cli.js';
 import { CvcElement } from '../shared/cvc-element.js';
 import { sharedStyles } from '../shared/styles.js';
+
+/** The commands a draft stands for, shown under what changes; the configuration provider's by default. */
+export type EditorCli = (
+  changes: VariableChanges,
+  after: Variable[],
+) => { command: string; count: number; note: string };
 
 export interface VariablesApplyDetail {
   /** The variables the editing started from, to check nobody changed them since. */
@@ -32,12 +39,16 @@ export interface VariablesApplyDetail {
  * the clever-tools commands that would do the same, and the applications
  * Clever Cloud will redeploy. Emits `cvc-variables-apply` or
  * `cvc-variables-cancel`; the tab does the writing.
+ *
+ * The exposed configuration of an application (#49) uses it too, with its own
+ * commands (`cli`) and what it redeploys (the `redeploy` slot).
  */
 @customElement('cvc-config-provider-editor')
 export class CvcConfigProviderEditor extends CvcElement {
   @property() addonId = '';
   @property({ attribute: false }) variables: Variable[] = [];
   @property({ attribute: false }) linkedApps: ApplicationSummary[] = [];
+  @property({ attribute: false }) cli: EditorCli | null = null;
   @property({ type: Boolean }) busy = false;
   @property({ attribute: false }) error: string | null = null;
 
@@ -79,6 +90,12 @@ export class CvcConfigProviderEditor extends CvcElement {
     const problems = draftProblems(this.draft);
     const changes = variableChanges(this.variables, draftVariables(this.draft));
     const changed = hasChanges(changes);
+    const after = draftVariables(this.draft);
+    const cli = this.cli?.(changes, after) ?? {
+      command: configProviderCommands(this.addonId, changes).join('\n'),
+      count: changes.added.length + changes.changed.length + changes.removed.length,
+      note: t('cpEdit.cliEquivalent'),
+    };
     return html`
       <section class="card table">
         <table>
@@ -145,20 +162,18 @@ export class CvcConfigProviderEditor extends CvcElement {
                     removed: changes.removed.length,
                   })}
                 </p>
-                <p class="muted small">${t('cpEdit.cliEquivalent')}</p>
-                <cvc-cli
-                  block
-                  .command=${configProviderCommands(this.addonId, changes).join('\n')}
-                  .count=${changes.added.length + changes.changed.length + changes.removed.length}
-                ></cvc-cli>
-                <p class="small redeploy">
-                  ${
-                    this.linkedApps.length === 0
-                      ? t('cpEdit.noRedeploy')
-                      : html`${t('cpEdit.redeploy', { count: this.linkedApps.length })}
-                          <strong>${this.linkedApps.map((app) => app.name).join(', ')}</strong>`
-                  }
-                </p>`
+                <p class="muted small">${cli.note}</p>
+                <cvc-cli block .command=${cli.command} .count=${cli.count}></cvc-cli>
+                <slot name="redeploy">
+                  <p class="small redeploy">
+                    ${
+                      this.linkedApps.length === 0
+                        ? t('cpEdit.noRedeploy')
+                        : html`${t('cpEdit.redeploy', { count: this.linkedApps.length })}
+                            <strong>${this.linkedApps.map((app) => app.name).join(', ')}</strong>`
+                    }
+                  </p>
+                </slot>`
             : html`<p class="muted small">${t('cpEdit.noChange')}</p>`
         }
         ${problems.length > 0 ? html`<p class="error small" role="alert">${t('cpEdit.problems')}</p>` : nothing}

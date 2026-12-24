@@ -29,6 +29,11 @@ export class CvcActionDialog extends CvcElement {
   @state() private values: ActionValues = {};
   @state() private busy = false;
   @state() private error: string | null = null;
+  /** The action's line read from the API for the current values, null when none. */
+  @state() private preview: string | null = null;
+
+  /** The values the preview was asked for: an older answer is dropped. */
+  #previewFor = '';
 
   override willUpdate(changed: PropertyValues<this>): void {
     if (changed.has('action') || changed.has('context') || changed.has('prefill')) {
@@ -49,6 +54,33 @@ export class CvcActionDialog extends CvcElement {
       this.values = values;
       this.error = null;
     }
+  }
+
+  override updated(changed: PropertyValues<this>): void {
+    // `values` is private, so not a key of PropertyValues<this>.
+    if ((changed as PropertyValues).has('values') || changed.has('action')) {
+      this.readPreview();
+    }
+  }
+
+  private readPreview(): void {
+    const key = JSON.stringify(this.values);
+    if (key === this.#previewFor) {
+      return;
+    }
+    this.#previewFor = key;
+    const pending = this.action.preview?.(this.context, this.values) ?? null;
+    this.preview = pending == null ? null : t('common.loading');
+    pending
+      ?.then(
+        (text) => text,
+        () => null,
+      )
+      .then((text) => {
+        if (this.#previewFor === key) {
+          this.preview = text;
+        }
+      });
   }
 
   override firstUpdated(): void {
@@ -143,6 +175,7 @@ export class CvcActionDialog extends CvcElement {
             : nothing
         }
         ${this.fields.map((field) => this.renderField(field))}
+        ${this.preview != null ? html`<p class="muted small" role="status">${this.preview}</p>` : nothing}
 
         <div class="cli-block">
           <span class="muted small">${t('common.cliEquivalent')}</span>

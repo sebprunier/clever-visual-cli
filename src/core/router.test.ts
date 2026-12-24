@@ -38,6 +38,7 @@ describe('router', () => {
       { kind: 'orga', ownerId: 'user_abc' },
       { kind: 'app', ownerId: 'orga_1', appId: 'app_2', tab: 'overview' },
       { kind: 'app', ownerId: 'orga_1', appId: 'app_2', tab: 'env' },
+      { kind: 'app', ownerId: 'orga_1', appId: 'app_2', tab: 'exposed' },
     ];
     for (const route of routes) {
       expect(parseRoute(routeToHash(route))).toEqual(route);

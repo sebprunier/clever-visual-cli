@@ -90,6 +90,8 @@ import { CreateOrUpdateEnvironmentVariableCommand } from '@clevercloud/client/cc
 import { DeleteEnvironmentVariableCommand } from '@clevercloud/client/cc-api-commands/environment/delete-environment-variable-command.js';
 import type { GetEnvironmentCommandOutput } from '@clevercloud/client/cc-api-commands/environment/environment.types.js';
 import { GetEnvironmentCommand } from '@clevercloud/client/cc-api-commands/environment/get-environment-command.js';
+import { GetExposedEnvironmentCommand } from '@clevercloud/client/cc-api-commands/environment/get-exposed-environment-command.js';
+import { UpdateExposedEnvironmentCommand } from '@clevercloud/client/cc-api-commands/environment/update-exposed-environment-command.js';
 import { UpdateEnvironmentCommand } from '@clevercloud/client/cc-api-commands/environment/update-environment-command.js';
 import type { Instance } from '@clevercloud/client/cc-api-commands/instance/instance.types.js';
 import { GetInvoiceCommand } from '@clevercloud/client/cc-api-commands/invoice/get-invoice-command.js';
@@ -425,6 +427,28 @@ export function fetchAddonInstances(client: CcApiClient, ownerId: string, addonI
  */
 export function fetchConfigProviderEnvironment(client: CcApiClient, realId: string): Promise<EnvironmentVariable[]> {
   return client.send(new GetConfigProviderCommand({ addonId: realId }));
+}
+
+/** `clever published-config`: what an application exposes to the applications linked to it (#49). */
+export function fetchExposedEnvironment(
+  client: CcApiClient,
+  ownerId: string,
+  applicationId: string,
+): Promise<EnvironmentVariable[]> {
+  return client.send(new GetExposedEnvironmentCommand({ ownerId, applicationId }));
+}
+
+/**
+ * Replaces the whole list an application exposes: a variable left out stops being exposed.
+ * Clever Cloud then redeploys the running applications linked to it.
+ */
+export async function replaceExposedEnvironment(
+  client: CcApiClient,
+  ownerId: string,
+  applicationId: string,
+  environment: EnvironmentVariable[],
+): Promise<void> {
+  await client.send(new UpdateExposedEnvironmentCommand({ ownerId, applicationId, environment }));
 }
 
 /**

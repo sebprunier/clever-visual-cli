@@ -4,17 +4,18 @@ The page of one application lays out what clever-tools tells you about it, one t
 
 You open it from the [organisation home](/guide/organisation-home) (a click on a name), from the list beside the page, or from the [command palette](/guide/palette) (`⌘K` / `Ctrl+K`), which lists the applications of every organisation.
 
-| Tab              | clever-tools      |
-| ---------------- | ----------------- |
-| **Overview**     | `clever status`   |
-| **Logs**         | `clever logs`     |
-| **Activity**     | `clever activity` |
-| **Domains**      | `clever domain`   |
-| **Variables**    | `clever env`      |
-| **Dependencies** | `clever service`  |
-| **Danger zone**  | `clever delete`   |
+| Tab                       | clever-tools              |
+| ------------------------- | ------------------------- |
+| **Overview**              | `clever status`           |
+| **Logs**                  | `clever logs`             |
+| **Activity**              | `clever activity`         |
+| **Domains**               | `clever domain`           |
+| **Variables**             | `clever env`              |
+| **Exposed configuration** | `clever published-config` |
+| **Dependencies**          | `clever service`          |
+| **Danger zone**           | `clever delete`           |
 
-Inside each tab, the command carries `--app <app_id>`. Exposed configuration, TCP redirections, metrics and network groups stay with the Console: the **Open in the Console ↗** link of the overview takes you there.
+Inside each tab, the command carries `--app <app_id>`. TCP redirections, metrics and network groups stay with the Console: the **Open in the Console ↗** link of the overview takes you there. On a narrow window the tabs scroll sideways.
 
 ## Title {#title}
 
@@ -238,11 +239,26 @@ The Variables tab shows the environment variables of the application (`clever en
 - **Import** opens "Import variables": paste a `.env` content; existing variables are kept unless you tick "Replace every existing variable" (`clever env import --app <app_id> < .env`).
 - **Refresh** reads them again.
 
-Below, each linked add-on and linked application has its own folded section ("Linked add-on: …", "Linked application: …") with the variables it exposes to this one, to read and copy. They change on the add-on or the other application, not here.
+Below, each linked add-on and linked application has its own folded section ("Linked add-on: …", "Linked application: …") with the variables it exposes to this one, to read and copy. They change on the add-on, or in the [Exposed configuration](#exposed-configuration) tab of the other application.
 
 ::: info Variables apply at the next deployment
 Clever Cloud does not redeploy an application when its own variables change: they apply at its next deployment. After a change made here, the tab says "These variables changed since the last deployment: they apply at the next one." with a **Restart…** button, until a deployment newer than the change shows up. The reminder is kept for this browser tab, a reload included.
 :::
+
+## Exposed configuration {#exposed-configuration}
+
+The Exposed configuration tab lists the variables this application gives to the applications linked to it (`clever published-config --app <app_id>`), values hidden until asked for, with **Show the values**, **Copy** and **Copy as .env**. Below, **Applications that get them**: the applications linked to this one, each with its state, from the links the home page knows. An application that exposes nothing says so: linking to it brings no variable.
+
+**Edit** turns the list into a draft, as for a [configuration provider](/guide/addons#configuration-providers): rename, change, add or strike out variables, or paste a `.env`. Under it, what changes and the equivalent command:
+
+- one change: `clever published-config set <NAME> <value> --app <app_id>`, or `rm <NAME>`;
+- several changes: one `clever published-config import --app <app_id>`, with the whole list in a here-document, since the interface writes the list in one go too. A `set` or `rm` per change would redeploy the linked applications each time.
+
+::: warning A change applies at once
+Unlike the application's own variables, which wait for its next deployment, a change here makes Clever Cloud redeploy at once every running application linked to this one. The editor names them before you apply, and lists the stopped ones apart, as they are not redeployed. While the links of the organisation are still being read, it says the list may miss some.
+:::
+
+**Apply** first checks that nobody changed the list since the editing started, then writes it. The notification offers to **Undo**, which writes the previous list back and so redeploys the running linked applications again.
 
 ## Dependencies {#dependencies}
 
@@ -250,9 +266,9 @@ The Dependencies tab shows what the application is linked to (`clever service --
 
 - **Linked add-ons**: each with its provider and plan, its name opening the [add-on page](/guide/addons#page), and **unlink** (`clever service unlink-addon`). **Link…** opens "Link an add-on", listing the add-ons of the organisation not linked yet (`clever service link-addon <addon_id> --app <app_id>`).
 - **Linked applications**: each with its state icon, its name opening its page, and **unlink** (`clever service unlink-app`). **Link…** opens "Link an application" (`clever service link-app <app_id> --app <app_id>`).
-- **Applications depending on it**: the applications linked to this one, from the links the home page knows for this organisation.
+- **Applications depending on it**: the applications linked to this one, from the links the home page knows for this organisation, and a link to the [Exposed configuration](#exposed-configuration) tab: what they get from this one.
 
-Both dialogs open on a search: type a part of the name, the provider or runtime, a tag or an id, several words to narrow it down (`redis prod`). `↑` and `↓` move in the list, `Enter` chooses, and `Enter` again links. Nothing is chosen at first, and typing again drops the choice.
+Both dialogs open on a search: type a part of the name, the provider or runtime, a tag or an id, several words to narrow it down (`redis prod`). `↑` and `↓` move in the list, `Enter` chooses, and `Enter` again links. Nothing is chosen at first, and typing again drops the choice. Once an application is chosen, "Link an application" says what it exposes ("api exposes 3 variables: …"), or that it exposes nothing.
 
 After a link or an unlink, the notification reminds you to restart the application for its variables to change.
 

@@ -31,6 +31,7 @@ import {
 } from '../data/api.js';
 import './app/cvc-app-nav.js';
 import './app/cvc-app-dependencies.js';
+import './app/cvc-app-exposed.js';
 import './app/cvc-app-deployments.js';
 import './app/cvc-app-domains.js';
 import './app/cvc-app-env.js';
@@ -52,6 +53,7 @@ export const APP_TAB_LABELS: Record<AppTab, { label: MessageKey; cli: string }> 
   deployments: { label: 'tab.activity', cli: 'clever activity' },
   domains: { label: 'tab.domains', cli: 'clever domain' },
   env: { label: 'tab.env', cli: 'clever env' },
+  exposed: { label: 'tab.exposed', cli: 'clever published-config' },
   dependencies: { label: 'tab.dependencies', cli: 'clever service' },
   danger: { label: 'tab.danger', cli: 'clever delete' },
 };
@@ -133,6 +135,23 @@ export class CvcAppPage extends CvcElement {
       if (page != null) {
         page.scrollTop = 0;
       }
+      this.revealActiveTab();
+    }
+  }
+
+  /** On a narrow window the tabs scroll sideways: the active one is brought into sight. */
+  private revealActiveTab(): void {
+    const nav = this.renderRoot.querySelector<HTMLElement>('nav.tabs');
+    const active = nav?.querySelector<HTMLElement>('a.active');
+    if (nav == null || active == null) {
+      return;
+    }
+    const box = nav.getBoundingClientRect();
+    const tab = active.getBoundingClientRect();
+    if (tab.left < box.left) {
+      nav.scrollLeft += tab.left - box.left;
+    } else if (tab.right > box.right) {
+      nav.scrollLeft += tab.right - box.right;
     }
   }
 
@@ -374,6 +393,15 @@ ${t('activity.logsHint')}"
         return this.app == null
           ? html`<p class="empty">${t('common.loading')}</p>`
           : html`<cvc-app-domains .app=${this.app}></cvc-app-domains>`;
+      case 'exposed':
+        return html`<cvc-app-exposed
+          .client=${this.client}
+          ownerId=${this.ownerId}
+          appId=${this.appId}
+          .revision=${this.revision}
+          .orga=${this.orga}
+          .store=${this.store}
+        ></cvc-app-exposed>`;
       case 'dependencies':
         return html`<cvc-app-dependencies
           .client=${this.client}

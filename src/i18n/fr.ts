@@ -131,6 +131,7 @@ export const fr: Record<MessageKey, string> = {
   'tab.dependencies': 'Dépendances',
   'tab.domains': 'Domaines',
   'tab.env': 'Variables',
+  'tab.exposed': 'Configuration exposée',
   'tab.logs': 'Logs',
   'tab.backups': 'Sauvegardes',
   'tab.buckets': 'Buckets',
@@ -290,6 +291,7 @@ export const fr: Record<MessageKey, string> = {
   'deps.noApp': 'Aucune application liée.',
   'deps.noDependent': 'Aucune application ne dépend de celle-ci.',
   'deps.dependentsHint': 'D’après les liens que l’accueil connaît pour cette organisation.',
+  'deps.exposedLink': 'Ce qu’elles reçoivent de celle-ci : Configuration exposée →',
   'domains.count': '{count} domaines',
   'domains.count_one': '{count} domaine',
   'domains.add': 'Ajouter un domaine',
@@ -464,6 +466,27 @@ export const fr: Record<MessageKey, string> = {
   'env.show': 'Afficher les valeurs',
   'env.hide': 'Masquer les valeurs',
   'env.copyDotenv': 'Copier en .env',
+  'exposed.hint':
+    'Les variables que cette application donne aux applications liées à elle. Contrairement à ses propres variables, une modification s’applique tout de suite : Clever Cloud redéploie celles qui tournent.',
+  'exposed.none': 'Cette application n’expose rien : une application liée à elle n’en reçoit aucune variable.',
+  'exposed.dependents': 'Applications qui les reçoivent',
+  'exposed.noDependent': 'Aucune application n’est liée à celle-ci.',
+  'exposed.cliOne': 'La même chose avec clever-tools :',
+  'exposed.cliImport':
+    'La même chose avec clever-tools, en une seule écriture : toute la liste passe par import. Un set ou un rm par modification redéploierait les applications liées à chaque fois.',
+  'exposed.linksPending':
+    'Les liens de l’organisation sont encore en cours de lecture : il peut manquer des applications ci-dessous.',
+  'exposed.noRedeploy': 'Aucune application en marche n’est liée à celle-ci : rien n’est redéployé.',
+  'exposed.redeploy': 'Clever Cloud redéploiera tout de suite les {count} applications en marche liées à celle-ci :',
+  'exposed.redeploy_one': 'Clever Cloud redéploiera tout de suite l’application en marche liée à celle-ci :',
+  'exposed.stopped': 'Arrêtées, donc pas redéployées ({count}) :',
+  'exposed.stopped_one': 'Arrêtée, donc pas redéployée :',
+  'exposed.appliedRedeploy':
+    'Configuration exposée enregistrée ; Clever Cloud redéploie les {count} applications liées en marche.',
+  'exposed.appliedRedeploy_one':
+    'Configuration exposée enregistrée ; Clever Cloud redéploie l’application liée en marche.',
+  'exposed.undone':
+    'Configuration exposée précédente réécrite ; les applications liées en marche sont redéployées à nouveau.',
   'env.pending': 'Ces variables ont changé depuis le dernier déploiement : elles s’appliqueront au prochain.',
   'env.restart': 'Redémarrer…',
   'app.commit': 'Commit',
@@ -667,6 +690,9 @@ export const fr: Record<MessageKey, string> = {
   'action.linkApp.title': 'Lier une application',
   'action.linkApp.app': 'Application',
   'action.linkApp.search': 'Nom, runtime, tag ou identifiant',
+  'action.linkApp.exposes': '{name} expose {count} variables : {names}',
+  'action.linkApp.exposes_one': '{name} expose une variable : {names}',
+  'action.linkApp.exposesNothing': '{name} n’expose rien : la lier n’apporte aucune variable.',
   'action.unlinkAddon.title': 'Délier un add-on',
   'action.unlinkApp.title': 'Délier une application',
   'action.link.description':

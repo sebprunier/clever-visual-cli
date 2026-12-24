@@ -19,6 +19,7 @@ const APP_SECTIONS: Record<AppTab, string> = {
   deployments: 'activity',
   domains: 'domains',
   env: 'variables',
+  exposed: 'exposed-configuration',
   dependencies: 'dependencies',
   danger: 'danger-zone',
 };

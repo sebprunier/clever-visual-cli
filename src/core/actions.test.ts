@@ -121,6 +121,26 @@ describe('actions', () => {
     expect(target.options?.map((option) => [option.value, option.detail])).toEqual([['app_2', 'Node.js']]);
   });
 
+  it('say what the application to link exposes', async () => {
+    const linkApp = findAction('link-app')!;
+    const orga = { applications: [{ id: 'app_2', name: 'api' }], addons: [] } as unknown as NonNullable<
+      ActionContext['orga']
+    >;
+    const answering = (variables: unknown) =>
+      ({ ...ctx, orga, client: { send: async () => variables } as unknown as CcApiClient }) as ActionContext;
+    expect(linkApp.preview!(ctx, {})).toBeNull();
+    const many = Array.from({ length: 8 }, (_, i) => ({ name: `V${i}`, value: 'x' }));
+    expect(await linkApp.preview!(answering(many), { targetAppId: 'app_2' })).toBe(
+      'api expose 8 variables : V0, V1, V2, V3, V4, V5, …',
+    );
+    expect(await linkApp.preview!(answering([{ name: 'URL', value: 'x' }]), { targetAppId: 'app_2' })).toBe(
+      'api expose une variable : URL',
+    );
+    expect(await linkApp.preview!(answering([]), { targetAppId: 'app_2' })).toBe(
+      'api n’expose rien : la lier n’apporte aucune variable.',
+    );
+  });
+
   it('link nothing until a service is chosen', () => {
     const linkAddon = findAction('link-addon')!;
     expect(linkAddon.cli(ctx, { addonId: '' })).toBe('clever service link-addon <addon_id> --app app_1');

@@ -138,6 +138,7 @@ export const en = {
   'tab.dependencies': 'Dependencies',
   'tab.domains': 'Domains',
   'tab.env': 'Variables',
+  'tab.exposed': 'Exposed configuration',
   'tab.logs': 'Logs',
   'tab.backups': 'Backups',
   'tab.buckets': 'Buckets',
@@ -291,6 +292,7 @@ export const en = {
   'deps.noApp': 'No linked application.',
   'deps.noDependent': 'No application depends on this one.',
   'deps.dependentsHint': 'From the links the home page knows for this organisation.',
+  'deps.exposedLink': 'What they get from this one: Exposed configuration →',
   'domains.count': '{count} domains',
   'domains.count_one': '{count} domain',
   'domains.add': 'Add a domain',
@@ -462,6 +464,26 @@ export const en = {
   'env.show': 'Show values',
   'env.hide': 'Hide values',
   'env.copyDotenv': 'Copy as .env',
+  'exposed.hint':
+    'The variables this application gives to the applications linked to it. Unlike its own variables, a change applies at once: Clever Cloud redeploys the running ones.',
+  'exposed.none': 'This application exposes nothing: an application linked to it gets no variable from it.',
+  'exposed.dependents': 'Applications that get them',
+  'exposed.noDependent': 'No application is linked to this one.',
+  'exposed.cliOne': 'The same with clever-tools:',
+  'exposed.cliImport':
+    'The same with clever-tools, in one write: the whole list goes to import. One set or rm per change would redeploy the linked applications each time.',
+  'exposed.linksPending':
+    'The links of the organisation are still being read: the list below may miss some applications.',
+  'exposed.noRedeploy': 'No running application is linked to this one: nothing is redeployed.',
+  'exposed.redeploy': 'Clever Cloud will redeploy at once the {count} running applications linked to this one:',
+  'exposed.redeploy_one': 'Clever Cloud will redeploy at once the running application linked to this one:',
+  'exposed.stopped': 'Stopped, so not redeployed ({count}):',
+  'exposed.stopped_one': 'Stopped, so not redeployed:',
+  'exposed.appliedRedeploy':
+    'Exposed configuration saved; Clever Cloud redeploys the {count} running linked applications.',
+  'exposed.appliedRedeploy_one': 'Exposed configuration saved; Clever Cloud redeploys the running linked application.',
+  'exposed.undone':
+    'Previous exposed configuration written back; the running linked applications are redeployed again.',
   'env.pending': 'These variables changed since the last deployment: they apply at the next one.',
   'env.restart': 'Restart…',
   'app.commit': 'Commit',
@@ -665,6 +687,9 @@ export const en = {
   'action.linkApp.title': 'Link an application',
   'action.linkApp.app': 'Application',
   'action.linkApp.search': 'Name, runtime, tag or id',
+  'action.linkApp.exposes': '{name} exposes {count} variables: {names}',
+  'action.linkApp.exposes_one': '{name} exposes one variable: {names}',
+  'action.linkApp.exposesNothing': '{name} exposes nothing: linking it brings no variable.',
   'action.unlinkAddon.title': 'Unlink an add-on',
   'action.unlinkApp.title': 'Unlink an application',
   'action.link.description':

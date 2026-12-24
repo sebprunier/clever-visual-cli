@@ -87,6 +87,19 @@ const EXTRA_TAGS = {
   'thistle-mcp-app': ['env:dev'],
 };
 
+/** What applications of the demo expose to those linked to them (#49), by name; the others expose nothing. */
+const EXPOSED = {
+  'acme-oto-prod-app': {
+    OTOROSHI_ADMIN_URL: 'https://otoroshi-api.example.com',
+    OTOROSHI_GATEWAY_URL: 'https://gateway.example.com',
+  },
+};
+const APP_NAMES = new Map(
+  JSON.parse(fixtures[Object.keys(fixtures).find((key) => key.endsWith('/v2/summary'))].body).organisations.flatMap(
+    (orga) => (orga.applications ?? []).map((app) => [app.id, app.name]),
+  ),
+);
+
 /** The summary, with the extra tags. */
 function withExtraTags(body) {
   const summary = JSON.parse(body);
@@ -202,6 +215,10 @@ export async function openDemoContext(
       }
       if (url.pathname.startsWith('/v4/addon-providers/config-provider/') && url.pathname.endsWith('/env')) {
         return json(route, syncVariables(ids.orga, NOW));
+      }
+      const exposedPath = url.pathname.match(/\/applications\/([^/]+)\/exposed_env$/);
+      if (exposedPath != null) {
+        return json(route, EXPOSED[APP_NAMES.get(exposedPath[1])] ?? {});
       }
       if (/\/applications\/[^/]+\/env$/.test(url.pathname)) {
         return json(route, VARIABLES);

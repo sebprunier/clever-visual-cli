@@ -16,7 +16,7 @@ Results come in groups:
 
 | Group             | What it holds                                                                                                                            |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| **Page**          | On an application page, its tabs: Overview, Logs, Activity, Domains, Variables, Dependencies.                                            |
+| **Page**          | On an application page, its tabs: Overview, Logs, Activity, Domains, Variables, Exposed configuration, Dependencies, Danger zone.        |
 | **Actions**       | On an application page, its actions: restart, stop, cancel the running deployment, scale, options, variables, domains, links.            |
 | **Applications**  | Every application of every organisation you belong to, archived ones left out, with its organisation and runtime. It opens its overview. |
 | **Organisations** | Every organisation, with its counts. It opens its home.                                                                                  |
@@ -28,16 +28,16 @@ An action opens its dialog, which shows the equivalent `clever` command as you f
 
 ### The commands beside the results {#commands}
 
-| Result                                                     | Command shown                                                                                      |
-| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| Overview, Logs, Activity, Domains, Variables, Dependencies | `clever status`, `clever logs`, `clever activity`, `clever domain`, `clever env`, `clever service` |
-| Restart, Stop, Cancel the running deployment, Scale        | `clever restart`, `clever stop`, `clever cancel-deploy`, `clever scale`                            |
-| Application options                                        | `clever config update`                                                                             |
-| Link or unlink an add-on, an application                   | `clever service link-addon`, `unlink-addon`, `link-app`, `unlink-app`                              |
-| Set, delete or import variables                            | `clever env set`, `clever env rm`, `clever env import`                                             |
-| Add or remove a domain, set the primary domain             | `clever domain add`, `clever domain rm`, `clever domain favourite set`                             |
-| Accounts in this browser, Switch to account …              | `clever profile list`, `clever profile switch`                                                     |
-| Add an account, Sign out                                   | `clever tokens create clever-visual-cli`, `clever logout`                                          |
+| Result                                                                                         | Command shown                                                                                                                                  |
+| ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Overview, Logs, Activity, Domains, Variables, Exposed configuration, Dependencies, Danger zone | `clever status`, `clever logs`, `clever activity`, `clever domain`, `clever env`, `clever published-config`, `clever service`, `clever delete` |
+| Restart, Stop, Cancel the running deployment, Scale                                            | `clever restart`, `clever stop`, `clever cancel-deploy`, `clever scale`                                                                        |
+| Application options                                                                            | `clever config update`                                                                                                                         |
+| Link or unlink an add-on, an application                                                       | `clever service link-addon`, `unlink-addon`, `link-app`, `unlink-app`                                                                          |
+| Set, delete or import variables                                                                | `clever env set`, `clever env rm`, `clever env import`                                                                                         |
+| Add or remove a domain, set the primary domain                                                 | `clever domain add`, `clever domain rm`, `clever domain favourite set`                                                                         |
+| Accounts in this browser, Switch to account …                                                  | `clever profile list`, `clever profile switch`                                                                                                 |
+| Add an account, Sign out                                                                       | `clever tokens create clever-visual-cli`, `clever logout`                                                                                      |
 
 ## How the search works {#search}
 
