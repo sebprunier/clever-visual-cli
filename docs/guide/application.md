@@ -232,7 +232,7 @@ The Variables tab shows the environment variables of the application (`clever en
 
 - **Show values** / **Hide values** reveals or hides them all.
 - **Copy**, on each variable, copies its value, hidden or not.
-- **Copy as .env** copies the whole list to the clipboard as a `.env` file, one `NAME=value` per line, quoted where a `.env` reader needs it.
+- **Copy as .env** copies the whole list to the clipboard as a `.env` file, as `clever env` prints it: one `NAME="value"` per line. **Import** and `clever env import` read it back unchanged.
 - **Add a variable** and **Edit**, on each variable, open "Set a variable" (`clever env set <NAME> <value> --app <app_id>`). A name has letters, digits and `_` only, and does not start with a digit.
 - **Delete** opens "Delete a variable" (`clever env rm <NAME> --app <app_id>`).
 - **Import** opens "Import variables": paste a `.env` content; existing variables are kept unless you tick "Replace every existing variable" (`clever env import --app <app_id> < .env`).

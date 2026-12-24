@@ -1,15 +1,15 @@
+import { toNameEqualsValueString } from '@clevercloud/client/utils/environment-utils.js';
+
 /** A variable name the platform accepts. */
 export const ENV_NAME_PATTERN = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
-/** A `NAME=value` line per variable, values quoted only when a `.env` reader needs it. */
+/**
+ * A `.env` as `clever env` prints it: `NAME="value"` by name, a multi-line value on several
+ * lines. The client's parser, behind Import and `clever env import`, reads it back unchanged
+ * (#51): escaping `$`, a backtick, a backslash or a newline would leave the backslash in.
+ */
 export function toDotenv(variables: readonly { name: string; value: string }[]): string {
-  return variables.map((variable) => `${variable.name}=${dotenvValue(variable.value)}`).join('\n');
-}
-
-export function dotenvValue(value: string): string {
-  return /^[A-Za-z0-9_./:@=+-]*$/.test(value)
-    ? value
-    : `"${value.replace(/(["\\$`])/g, '\\$1').replace(/\n/g, '\\n')}"`;
+  return toNameEqualsValueString([...variables]);
 }
 
 /** Bullets in place of a hidden value, roughly as long as it, between 6 and 24. */
