@@ -364,7 +364,8 @@ export class CvcApp extends CvcElement {
       };
     }
     const app = this.currentApp?.id === route.appId ? this.currentApp : null;
-    return { client, ownerId: route.ownerId, appId: route.appId, app, orga };
+    const links = this.homeStore.get(route.ownerId).links[route.appId] ?? null;
+    return { client, ownerId: route.ownerId, appId: route.appId, app, orga, links };
   }
 
   private onActionDone(event: CustomEvent<ActionResult>): void {

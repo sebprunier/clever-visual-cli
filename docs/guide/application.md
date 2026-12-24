@@ -252,6 +252,8 @@ The Dependencies tab shows what the application is linked to (`clever service --
 - **Linked applications**: each with its state icon, its name opening its page, and **unlink** (`clever service unlink-app`). **Link…** opens "Link an application" (`clever service link-app <app_id> --app <app_id>`).
 - **Applications depending on it**: the applications linked to this one, from the links the home page knows for this organisation.
 
+Both dialogs open on a search: type a part of the name, the provider or runtime, a tag or an id, several words to narrow it down (`redis prod`). `↑` and `↓` move in the list, `Enter` chooses, and `Enter` again links. Nothing is chosen at first, and typing again drops the choice.
+
 After a link or an unlink, the notification reminds you to restart the application for its variables to change.
 
 ## Danger zone {#danger-zone}

@@ -11,17 +11,18 @@ import { operatorKind } from './addons/operator.js';
 import { archiveCurl, confirmsName } from './danger-zone.js';
 import { branchCurl, deploymentSource } from './deployment-source.js';
 import { ENV_NAME_PATTERN } from './env.js';
+import type { AppLinks } from './home/grouping.js';
 import { t, type MessageKey } from './i18n.js';
+import type { SearchOption } from './option-search.js';
 import type { AddonTab, AppTab } from './router.js';
 import { shellQuote } from './shell.js';
 import { isSyncAddon } from './sync/sync-addon.js';
 
-export type FieldType = 'text' | 'number' | 'select' | 'textarea' | 'checkbox';
+/** `search`: one choice among many, found by typing (#48); nothing is chosen at first. */
+export type FieldType = 'text' | 'number' | 'select' | 'search' | 'textarea' | 'checkbox';
 
-export interface FieldOption {
-  value: string;
-  label: string;
-}
+/** An option of a list; a `search` field also shows its logo, detail and tags. */
+export type FieldOption = SearchOption;
 
 export interface ActionField {
   name: string;
@@ -52,6 +53,8 @@ export interface ActionContext {
   app: Application | null;
   /** Its organisation, for the add-ons and applications one can link it to. */
   orga?: OrganisationSummary | null;
+  /** What the application is linked to, as far as this browser knows: not offered for a link again. */
+  links?: AppLinks | null;
   /** On an add-on page, the add-on the `addon` actions apply to. */
   addon?: AddonSummary | null;
   /** On an add-on page, the applications linked to it, as far as this browser knows. */
@@ -548,7 +551,7 @@ export const ACTIONS: ActionDefinition[] = [
     submitLabel: 'action.link.submit',
     keywords: ['link', 'lier', 'addon', 'add-on', 'service', 'dependency', 'dépendance'],
     fields: (ctx, prefill) => {
-      const linked = new Set(str(prefill.exclude).split(',').filter(Boolean));
+      const linked = new Set([...str(prefill.exclude).split(','), ...(ctx.links?.addonIds ?? [])]);
       const addons = (ctx.orga?.addons ?? [])
         .filter((addon) => !linked.has(addon.id))
         .sort((a, b) => a.name.localeCompare(b.name, 'fr'));
@@ -556,13 +559,22 @@ export const ACTIONS: ActionDefinition[] = [
         {
           name: 'addonId',
           label: t('action.linkAddon.addon'),
-          type: 'select',
+          type: 'search',
           required: true,
-          options: addons.map((addon) => ({ value: addon.id, label: `${addon.name} · ${addon.providerId}` })),
+          placeholder: t('action.linkAddon.search'),
+          options: addons.map((addon) => ({
+            value: addon.id,
+            label: addon.name,
+            logo: addon.logoUrl,
+            detail: addon.providerId,
+            tags: addon.customerTags,
+            keywords: [addon.id, addon.realId],
+          })),
         },
       ];
     },
-    cli: (ctx, v) => `clever service link-addon ${str(v.addonId)} ${appFlag(ctx)}`,
+    cli: (ctx, v) => `clever service link-addon ${str(v.addonId) || '<addon_id>'} ${appFlag(ctx)}`,
+    ready: (_ctx, v) => str(v.addonId) !== '',
     run: async (ctx, v) => {
       await api.linkAddon(ctx.client, ctx.ownerId, ctx.appId, str(v.addonId));
       return { message: t('action.link.done'), navigateTo: 'dependencies', refresh: true };
@@ -601,7 +613,7 @@ export const ACTIONS: ActionDefinition[] = [
     submitLabel: 'action.link.submit',
     keywords: ['link', 'lier', 'application', 'service', 'dependency', 'dépendance'],
     fields: (ctx, prefill) => {
-      const linked = new Set(str(prefill.exclude).split(',').filter(Boolean));
+      const linked = new Set([...str(prefill.exclude).split(','), ...(ctx.links?.applicationIds ?? [])]);
       const apps = (ctx.orga?.applications ?? [])
         .filter((app) => !app.isArchived && app.id !== ctx.appId && !linked.has(app.id))
         .sort((a, b) => a.name.localeCompare(b.name, 'fr'));
@@ -609,13 +621,22 @@ export const ACTIONS: ActionDefinition[] = [
         {
           name: 'targetAppId',
           label: t('action.linkApp.app'),
-          type: 'select',
+          type: 'search',
           required: true,
-          options: apps.map((app) => ({ value: app.id, label: app.name })),
+          placeholder: t('action.linkApp.search'),
+          options: apps.map((app) => ({
+            value: app.id,
+            label: app.name,
+            logo: app.variantLogoUrl,
+            detail: app.variantName,
+            tags: app.customerTags,
+            keywords: [app.id],
+          })),
         },
       ];
     },
-    cli: (ctx, v) => `clever service link-app ${str(v.targetAppId)} ${appFlag(ctx)}`,
+    cli: (ctx, v) => `clever service link-app ${str(v.targetAppId) || '<app_id>'} ${appFlag(ctx)}`,
+    ready: (_ctx, v) => str(v.targetAppId) !== '',
     run: async (ctx, v) => {
       await api.linkApplication(ctx.client, ctx.ownerId, ctx.appId, str(v.targetAppId));
       return { message: t('action.link.done'), navigateTo: 'dependencies', refresh: true };

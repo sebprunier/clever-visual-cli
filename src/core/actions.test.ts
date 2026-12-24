@@ -81,13 +81,55 @@ describe('actions', () => {
     );
     const orga = {
       addons: [
-        { id: 'addon_1', name: 'db', providerId: 'postgresql-addon' },
-        { id: 'addon_2', name: 'cache', providerId: 'redis-addon' },
+        { id: 'addon_1', name: 'db', providerId: 'postgresql-addon', realId: 'postgresql_1', customerTags: [] },
+        {
+          id: 'addon_2',
+          name: 'cache',
+          providerId: 'redis-addon',
+          realId: 'redis_2',
+          logoUrl: 'https://example.com/redis.svg',
+          customerTags: ['env:prod'],
+        },
       ],
-      applications: [],
+      applications: [
+        { id: 'app_1', name: 'self', variantName: 'Node.js', customerTags: [] },
+        { id: 'app_2', name: 'api', variantName: 'Node.js', customerTags: ['env:prod'] },
+        { id: 'app_3', name: 'old', variantName: 'PHP', customerTags: [], isArchived: true },
+      ],
     } as unknown as NonNullable<ActionContext['orga']>;
     const [field] = findAction('link-addon')!.fields({ ...ctx, orga }, { exclude: 'addon_1' });
-    expect(field.options?.map((option) => option.value)).toEqual(['addon_2']);
+    expect(field.type).toBe('search');
+    expect(field.options).toEqual([
+      {
+        value: 'addon_2',
+        label: 'cache',
+        logo: 'https://example.com/redis.svg',
+        detail: 'redis-addon',
+        tags: ['env:prod'],
+        keywords: ['addon_2', 'redis_2'],
+      },
+    ]);
+    // From the palette, nothing is excluded by the page: the known links do it.
+    const links = { addonIds: ['addon_2'], applicationIds: ['app_2'] };
+    expect(
+      findAction('link-addon')!
+        .fields({ ...ctx, orga, links }, {})[0]
+        .options?.map((o) => o.value),
+    ).toEqual(['addon_1']);
+    expect(findAction('link-app')!.fields({ ...ctx, orga, links }, {})[0].options).toEqual([]);
+    const [target] = findAction('link-app')!.fields({ ...ctx, orga }, {});
+    expect(target.options?.map((option) => [option.value, option.detail])).toEqual([['app_2', 'Node.js']]);
+  });
+
+  it('link nothing until a service is chosen', () => {
+    const linkAddon = findAction('link-addon')!;
+    expect(linkAddon.cli(ctx, { addonId: '' })).toBe('clever service link-addon <addon_id> --app app_1');
+    expect(linkAddon.ready!(ctx, { addonId: '' })).toBe(false);
+    expect(linkAddon.ready!(ctx, { addonId: 'addon_2' })).toBe(true);
+    const linkApp = findAction('link-app')!;
+    expect(linkApp.cli(ctx, {})).toBe('clever service link-app <app_id> --app app_1');
+    expect(linkApp.ready!(ctx, {})).toBe(false);
+    expect(linkApp.ready!(ctx, { targetAppId: 'app_2' })).toBe(true);
   });
 
   it('rename an application or an add-on, only to a new name', () => {

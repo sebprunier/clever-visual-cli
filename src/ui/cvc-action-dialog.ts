@@ -12,6 +12,7 @@ import type {
 } from '../core/actions.js';
 import { describeError } from '../core/clever-client.js';
 import './shared/cvc-cli.js';
+import './shared/cvc-search-select.js';
 import { sharedStyles } from './shared/styles.js';
 
 /**
@@ -33,8 +34,15 @@ export class CvcActionDialog extends CvcElement {
     if (changed.has('action') || changed.has('context') || changed.has('prefill')) {
       this.fields = this.action.fields(this.context, this.prefill);
       const values: ActionValues = {};
+      // The context is a new object each time the page behind renders: a choice made stays.
+      const sameForm = !changed.has('action') && !changed.has('prefill');
       for (const field of this.fields) {
         const prefilled = this.prefill[field.name];
+        if (field.type === 'search') {
+          const chosen = sameForm ? this.values[field.name] : prefilled;
+          values[field.name] = field.options?.some((option) => option.value === chosen) ? (chosen ?? '') : '';
+          continue;
+        }
         values[field.name] =
           prefilled ?? field.default ?? (field.type === 'checkbox' ? false : (field.options?.[0]?.value ?? ''));
       }
@@ -44,7 +52,9 @@ export class CvcActionDialog extends CvcElement {
   }
 
   override firstUpdated(): void {
-    const first = this.renderRoot.querySelector<HTMLElement>('input, select, textarea, button.primary, button.danger');
+    const first = this.renderRoot.querySelector<HTMLElement>(
+      'input, select, textarea, cvc-search-select, button.primary, button.danger',
+    );
     first?.focus();
     // A prefilled text (a name to change) is selected, so typing replaces it.
     if (first instanceof HTMLInputElement && first.type === 'text') {
@@ -192,6 +202,17 @@ export class CvcActionDialog extends CvcElement {
               html`<option value=${option.value} ?selected=${option.value === value}>${option.label}</option>`,
           )}
         </select>`;
+        break;
+      case 'search':
+        control = html`<cvc-search-select
+          id=${id}
+          label=${field.label}
+          placeholder=${field.placeholder ?? ''}
+          .options=${field.options ?? []}
+          .value=${String(value ?? '')}
+          @cvc-select-change=${(event: CustomEvent<string>) => this.setValue(field.name, event.detail)}
+          @cvc-select-submit=${() => this.renderRoot.querySelector('form')?.requestSubmit()}
+        ></cvc-search-select>`;
         break;
       case 'textarea':
         control = html`<textarea
