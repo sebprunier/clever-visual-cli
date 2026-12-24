@@ -74,7 +74,7 @@ The button at the top right, with your name and e-mail, opens the account menu:
 - **Documentation**: opens this documentation in a new tab.
 - **Lock**: with an encrypted vault only. The key leaves the tab and the unlock page shows; your accounts stay, encrypted.
 - **Sign out**: removes the active account from this browser. The next account becomes active; after the last one, the sign-in page shows. The token itself stays valid on Clever Cloud: revoke it in the Console or with `clever tokens revoke` if you no longer need it.
-- **The version of clever-visual-cli**: "clever-visual-cli 1.5.0", with a "Release notes" link to its GitHub release. On the [snapshot](/guide/introduction), the version names the commit it was built from ("1.5.0-snapshot+b68a11b") and the link opens that commit.
+- **The version of clever-visual-cli**: "clever-visual-cli 1.6.0", with a "Release notes" link to its GitHub release. On the [snapshot](/guide/introduction), the version names the commit it was built from ("1.6.0-snapshot+849604f") and the link opens that commit.
 - **The clever-tools release line**: "Commands checked with clever‑tools 5.8.0". When npm has a newer release, a dot appears on the account button and the line reads "clever‑tools … is out; the commands are checked with 5.8.0.", with a "Release notes" link. The latest release is read from the npm registry at most once a day.
 
 ### Erase everything from this browser {#erase}
